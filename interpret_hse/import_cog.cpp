@@ -494,7 +494,17 @@ hse::segment import_segment(hse::graph &dst, const parse_cog::declaration &synta
 	boolean::cube action;
 
 	for (const auto &symbol : syntax.symbols) {
-		int uid = dst.create(hse::net(symbol.name, default_id));
+		int uid = dst.netIndex(symbol.name);
+		if (uid >= 0) {
+			if (tokens != nullptr) {
+				tokens->error("symbol '" + symbol.name + "' already exists", __FILE__, __LINE__);
+			} else {
+				error("", "symbol '" + symbol.name + "' already exists", __FILE__, __LINE__);
+			}
+			continue;
+		}
+
+		uid = dst.create(hse::net(symbol.name, default_id));
 		if (not symbol.bounds.empty()) {
 			if (tokens != nullptr) {
 				tokens->error("arrays not yet supported in HSE", __FILE__, __LINE__);
