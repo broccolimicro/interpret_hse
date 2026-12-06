@@ -294,6 +294,22 @@ hse::segment import_segment(hse::graph &dst, const parse_expression::assignment 
 	return result;
 }
 
+void import_wire(const parse_cog::type_name &syntax, ucs::Netlist nets, tokenizer *tokens, int region) {
+	if (syntax.mod != "" and syntax.name != "wire") {
+		if (tokens != nullptr) {
+			tokens->error("only wire types supported in HSE", __FILE__, __LINE__);
+		} else {
+			error("", "only wire types supported in HSE", __FILE__, __LINE__);
+		}
+	} else if (not syntax.params.empty()) {
+		if (tokens != nullptr) {
+			tokens->error("wire types are not templatable", __FILE__, __LINE__);
+		} else {
+			error("", "wire types are not templatable", __FILE__, __LINE__);
+		}
+	}
+}
+
 }
 
 namespace hse {
@@ -467,10 +483,41 @@ hse::segment import_segment(hse::graph &dst, const parse_cog::control &syntax, i
 }
 
 hse::segment import_segment(hse::graph &dst, const parse_cog::declaration &syntax, int default_id, tokenizer *tokens, bool auto_define) {
-	// TODO(edward.bingham) handle the variable creation
-	//dst.create(chp::variable());
+	if (tokens != nullptr) {
+		tokens->load(&syntax);
+	}
 
-	return import_segment(dst, syntax.expr, default_id, tokens, auto_define);
+	parse_cog::BooleanExpressionImporter in(dst, default_id, auto_define);
+
+	parse_cog::import_wire(syntax.type, dst, tokens, default_id);
+
+	boolean::cube action;
+
+	for (const auto &symbol : syntax.symbols) {
+		int uid = dst.create(hse::net(symbol.name, default_id));
+		if (not symbol.bounds.empty()) {
+			if (tokens != nullptr) {
+				tokens->error("arrays not yet supported in HSE", __FILE__, __LINE__);
+			} else {
+				error("", "arrays not yet supported in HSE", __FILE__, __LINE__);
+			}
+		}
+
+		if (symbol.initial.valid) {
+			std::string rval = in.import_lvalue(symbol.initial, tokens);
+			if (rval == "vdd") {
+				action.set(uid, 1);
+			} else if (rval == "gnd") {
+				action.set(uid, 0);
+			}
+			internal("", "unsupported constant type", __FILE__, __LINE__);
+		}
+	}
+
+	hse::segment result(true);
+	petri::iterator t = dst.create(hse::transition(1, 1, action));
+	result.nodes = petri::segment({{t}}, {{t}});
+	return result;
 }
 
 hse::segment import_segment(hse::graph &dst, const parse::syntax *syntax, int default_id, tokenizer *tokens, bool auto_define) {
