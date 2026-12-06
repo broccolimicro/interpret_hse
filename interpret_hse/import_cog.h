@@ -59,17 +59,17 @@ boolean::cube import_boolean_assignment(const parse_cog::assignment &syntax, ucs
 boolean::cover import_boolean_choice(const parse_expression::expression &syntax, ucs::Netlist nets, tokenizer *tokens, int region = 0, bool auto_define = false);
 boolean::cube import_boolean_parallel(const parse_expression::expression &syntax, ucs::Netlist nets, tokenizer *tokens, int region = 0, bool auto_define = false);
 
-hse::segment import_segment(hse::graph &dst, const parse_expression::expression &syntax, bool assume, int default_id, tokenizer *tokens, bool auto_define);
-hse::segment import_segment(hse::graph &dst, const parse_expression::assignment &syntax, int default_id, tokenizer *tokens, bool auto_define);
+hse::segment import_segment(hse::graph &dst, const parse_expression::expression &syntax, bool assume, int default_id, tokenizer *tokens, bool auto_define = false);
+hse::segment import_segment(hse::graph &dst, const parse_expression::assignment &syntax, int default_id, tokenizer *tokens, bool auto_define = false);
 
 }
 
 namespace hse {
 
-hse::segment import_segment(hse::graph &dst, const parse_cog::composition &syntax, boolean::cover &covered, bool &hasRepeat, int default_id, tokenizer *tokens, bool auto_define);
-hse::segment import_segment(hse::graph &dst, const parse_cog::control &syntax, int default_id, tokenizer *tokens, bool auto_define);
-hse::segment import_segment(hse::graph &dst, const parse_cog::declaration &syntax, int default_id, tokenizer *tokens, bool auto_define);
-hse::segment import_segment(hse::graph &dst, const parse::syntax *syntax, int default_id, tokenizer *tokens, bool auto_define);
-void import_hse(hse::graph &dst, const parse_cog::composition &syntax, tokenizer *tokens, bool auto_define);
+hse::segment import_segment(hse::graph &dst, const parse_cog::composition &syntax, boolean::cover &covered, bool &hasRepeat, int default_id, tokenizer *tokens);
+hse::segment import_segment(hse::graph &dst, const parse_cog::control &syntax, int default_id, tokenizer *tokens);
+hse::segment import_segment(hse::graph &dst, const parse_cog::declaration &syntax, int default_id, tokenizer *tokens);
+hse::segment import_segment(hse::graph &dst, const parse::syntax *syntax, int default_id, tokenizer *tokens);
+void import_hse(hse::graph &dst, const parse_cog::composition &syntax, tokenizer *tokens);
 
 }

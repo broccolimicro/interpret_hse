@@ -314,7 +314,7 @@ void import_wire(const parse_cog::type_name &syntax, ucs::Netlist nets, tokenize
 
 namespace hse {
 
-hse::segment import_segment(hse::graph &dst, const parse_cog::composition &syntax, int default_id, tokenizer *tokens, bool auto_define) {
+hse::segment import_segment(hse::graph &dst, const parse_cog::composition &syntax, int default_id, tokenizer *tokens) {
 	bool arbiter = false;
 	bool synchronizer = false;
 
@@ -332,7 +332,7 @@ hse::segment import_segment(hse::graph &dst, const parse_cog::composition &synta
 
 	hse::segment result(composition != petri::CHOICE);
 	for (int i = 0; i < (int)syntax.branches.size(); i++) {
-		auto branch = import_segment(dst, syntax.branches[i].get(), default_id, tokens, auto_define);
+		auto branch = import_segment(dst, syntax.branches[i].get(), default_id, tokens);
 		result = compose(dst, composition, result, branch);
 	}
 
@@ -442,14 +442,14 @@ hse::segment import_segment(hse::graph &dst, const parse_cog::composition &synta
 	return result;
 }
 
-hse::segment import_segment(hse::graph &dst, const parse_cog::control &syntax, int default_id, tokenizer *tokens, bool auto_define) {
+hse::segment import_segment(hse::graph &dst, const parse_cog::control &syntax, int default_id, tokenizer *tokens) {
 	if (syntax.region != "") {
 		default_id = atoi(syntax.region.c_str());
 	}
 
 	hse::segment result(true);
-	if (syntax.guard.valid and import_cover(syntax.guard, dst, tokens, default_id, auto_define) != 1) {
-		auto sub = import_segment(dst, syntax.guard, syntax.kind == "assume", default_id, tokens, auto_define);
+	if (syntax.guard.valid and import_cover(syntax.guard, dst, tokens, default_id) != 1) {
+		auto sub = import_segment(dst, syntax.guard, syntax.kind == "assume", default_id, tokens);
 		if (syntax.kind == "if") {
 			if (tokens != NULL) {
 				tokens->load(&syntax);
@@ -461,7 +461,7 @@ hse::segment import_segment(hse::graph &dst, const parse_cog::control &syntax, i
 		result = compose(dst, petri::SEQUENCE, result, sub);
 	}
 	if (syntax.action.valid) {
-		auto sub = import_segment(dst, syntax.action, default_id, tokens, auto_define);
+		auto sub = import_segment(dst, syntax.action, default_id, tokens);
 		result = compose(dst, petri::SEQUENCE, result, sub);
 	}
 
@@ -482,12 +482,12 @@ hse::segment import_segment(hse::graph &dst, const parse_cog::control &syntax, i
 	return result;
 }
 
-hse::segment import_segment(hse::graph &dst, const parse_cog::declaration &syntax, int default_id, tokenizer *tokens, bool auto_define) {
+hse::segment import_segment(hse::graph &dst, const parse_cog::declaration &syntax, int default_id, tokenizer *tokens) {
 	if (tokens != nullptr) {
 		tokens->load(&syntax);
 	}
 
-	parse_cog::BooleanExpressionImporter in(dst, default_id, auto_define);
+	parse_cog::BooleanExpressionImporter in(dst, default_id);
 
 	parse_cog::import_wire(syntax.type, dst, tokens, default_id);
 
@@ -530,23 +530,23 @@ hse::segment import_segment(hse::graph &dst, const parse_cog::declaration &synta
 	return result;
 }
 
-hse::segment import_segment(hse::graph &dst, const parse::syntax *syntax, int default_id, tokenizer *tokens, bool auto_define) {
+hse::segment import_segment(hse::graph &dst, const parse::syntax *syntax, int default_id, tokenizer *tokens) {
 	if (syntax != nullptr and syntax->valid) {
 		if (syntax->is_a<parse_cog::composition>()) {
-			return import_segment(dst, syntax->get<parse_cog::composition>(), default_id, tokens, auto_define);
+			return import_segment(dst, syntax->get<parse_cog::composition>(), default_id, tokens);
 		} else if (syntax->is_a<parse_cog::control>()) {
-			return import_segment(dst, syntax->get<parse_cog::control>(), default_id, tokens, auto_define);
+			return import_segment(dst, syntax->get<parse_cog::control>(), default_id, tokens);
 		} else if (syntax->is_a<parse_cog::assignment>()) {
-			return import_segment(dst, syntax->get<parse_cog::assignment>(), default_id, tokens, auto_define);
+			return import_segment(dst, syntax->get<parse_cog::assignment>(), default_id, tokens);
 		} else if (syntax->is_a<parse_cog::declaration>()) {
-			return import_segment(dst, syntax->get<parse_cog::declaration>(), default_id, tokens, auto_define);
+			return import_segment(dst, syntax->get<parse_cog::declaration>(), default_id, tokens);
 		}
 	}
 	return hse::segment(true);
 }
 
-void import_hse(hse::graph &dst, const parse_cog::composition &syntax, tokenizer *tokens, bool auto_define) {
-	petri::segment result = import_segment(dst, syntax, 0, tokens, auto_define).nodes;
+void import_hse(hse::graph &dst, const parse_cog::composition &syntax, tokenizer *tokens) {
+	petri::segment result = import_segment(dst, syntax, 0, tokens).nodes;
 	if (not result.reset.empty()) {
 		result.source = result.reset;
 		result.reset.clear();
