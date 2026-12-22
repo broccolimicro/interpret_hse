@@ -34,7 +34,7 @@ hse::graph load_cog_string(string input) {
 	tokens.expect<parse_cog::composition>();
 	if (tokens.decrement(__FILE__, __LINE__)) {
 		parse_cog::composition syntax(tokens);
-		hse::import_hse(g, syntax, &tokens, true);
+		hse::import_hse(g, syntax, &tokens);
 	}
 
 	return g;
