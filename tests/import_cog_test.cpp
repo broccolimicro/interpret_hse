@@ -44,6 +44,7 @@ hse::graph load_cog_string(string input) {
 TEST(CogImport, BasicSequence) {
 	hse::graph g = load_cog_string(R"(
 		region 1 {
+            var wire a, b
 			a+
 			b+
 			a-
@@ -80,6 +81,7 @@ TEST(CogImport, BasicSequence) {
 // Test parallel composition
 TEST(CogImport, ParallelComposition) {
 	hse::graph g = load_cog_string(R"(
+        var wire a, b, c, d
 		{
 			a+
 			b+
@@ -128,6 +130,7 @@ TEST(CogImport, ParallelComposition) {
 TEST(CogImport, ConditionalWaiting) {
 	hse::graph g = load_cog_string(R"(
 		{
+        var wire  a, b, c
 			await a {
 				b+
 			} xor await ~a {
@@ -170,6 +173,7 @@ TEST(CogImport, ConditionalWaiting) {
 TEST(CogImport, WhileLoop) {
 	hse::graph g = load_cog_string(R"(
 		region 1 {
+        var wire a, b
 			while {
 				a+
 				b+
@@ -210,6 +214,7 @@ TEST(CogImport, WhileLoop) {
 TEST(CogImport, AwaitConstruct) {
 	hse::graph g = load_cog_string(R"(
 		region 1 {
+            var wire a, b
 			a+
 			await b
 			a-
@@ -247,36 +252,37 @@ TEST(CogImport, AwaitConstruct) {
 TEST(CogImport, WCHB1bBuffer) {
 	hse::graph g = load_cog_string(R"(
 		region 1 {
-			L.f- and L.t-
-			await L.e
+            var wire Lf, Lt, Le, Rf, Rt, Re
+			Lf- and Lt-
+			await Le
 			while {
-				L.f+ xor L.t+
-				await ~L.e
-				L.f- and L.t-
-				await L.e
+				Lf+ xor Lt+
+				await ~Le
+				Lf- and Lt-
+				await Le
 			}
 		} and {
-			L.e+ and R.f- and R.t-
-			await R.e & ~L.f & ~L.t
+			Le+ and Rf- and Rt-
+			await Re & ~Lf & ~Lt
 			while {
-				await R.e & L.f {
-					R.f+
-				} or await R.e & L.t {
-					R.t+
+				await Re & Lf {
+					Rf+
+				} or await Re & Lt {
+					Rt+
 				}
-				L.e-
-				await ~R.e & ~L.f & ~L.t
-				R.f- and R.t-
-				L.e+
+				Le-
+				await ~Re & ~Lf & ~Lt
+				Rf- and Rt-
+				Le+
 			}
 		} and region 1 {
-			R.e+
-			await ~R.f & ~R.t
+			Re+
+			await ~Rf & ~Rt
 			while {
-				await R.f | R.t
-				R.e-
-				await ~R.f & ~R.t
-				R.e+
+				await Rf | Rt
+				Re-
+				await ~Rf & ~Rt
+				Re+
 			}
 		}
 	)");
@@ -287,12 +293,12 @@ TEST(CogImport, WCHB1bBuffer) {
 	EXPECT_GE(g.transitions.size(), 28u);  // Various transitions for each signal
 	
 	// Check for key signals
-	int le = g.netIndex("L.e");
-	int lf = g.netIndex("L.f");
-	int lt = g.netIndex("L.t");
-	int re = g.netIndex("R.e");
-	int rf = g.netIndex("R.f");
-	int rt = g.netIndex("R.t");
+	int le = g.netIndex("Le");
+	int lf = g.netIndex("Lf");
+	int lt = g.netIndex("Lt");
+	int re = g.netIndex("Re");
+	int rf = g.netIndex("Rf");
+	int rt = g.netIndex("Rt");
 	
 	EXPECT_GE(le, 0);
 	EXPECT_GE(lf, 0);
